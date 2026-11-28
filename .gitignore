@@ -1,0 +1,12 @@
+node_modules
+dist
+.vite
+*.log
+target
+src-tauri/target
+
+# Tauri 生成物
+src-tauri/gen/
+
+# 测试临时目录
+src-tauri/.test-tmp

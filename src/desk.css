@@ -1,0 +1,321 @@
+/* Shadowmoon Desk · 桌面格子
+ *
+ * 严格遵守设计文档：容器一律 6px 圆角（不用大圆角，那是胶囊的特权）、
+ * 1px 线条分层不用阴影堆、金色只做焦点不发光、缓动统一 --sm-ease。
+ */
+
+:root {
+  --sm-font-sans: "Inter", "HarmonyOS Sans SC", "Source Han Sans SC",
+    "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: transparent !important;
+}
+
+body {
+  color: var(--sm-fg);
+  font-family: var(--sm-font-sans);
+  font-size: 12px;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.mono { font-family: var(--sm-font-mono); }
+
+/* ============ 格子 ============ */
+.cell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--sm-glass-bg);
+  -webkit-backdrop-filter: blur(var(--sm-glass-blur)) saturate(var(--sm-glass-sat));
+  backdrop-filter: blur(var(--sm-glass-blur)) saturate(var(--sm-glass-sat));
+  border: 1px solid var(--sm-glass-border);
+  border-radius: var(--sm-r-panel);
+  overflow: hidden;
+}
+
+/* 预览时铺个底并约束成真实格子尺寸，否则全屏看不出比例 */
+body.demo {
+  display: grid;
+  place-items: center;
+  background: #15171c !important;
+}
+body.demo #root {
+  width: 340px;
+  height: 300px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.62);
+}
+body.demo .cell { background: rgba(10, 10, 12, 0.92); }
+
+/* ============ 标题栏 ============ */
+.bar {
+  height: 28px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 6px 0 8px;
+  border-bottom: 1px solid var(--sm-line);
+  cursor: default;
+}
+
+/* 左侧 3px 金色竖条：当前格子标识（金色只做焦点，面积最小） */
+.bar .mark {
+  width: 3px;
+  height: 12px;
+  flex: none;
+  background: var(--sm-gold);
+  border-radius: 1px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--sm-fg-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  flex: none;
+  font-size: 10px;
+  color: var(--sm-fg-3);
+}
+
+.bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+  opacity: 0;
+  transition: opacity var(--sm-dur-hover) var(--sm-ease);
+}
+
+.cell:hover .bar-actions { opacity: 1; }
+
+.icon-btn {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--sm-r-control);
+  background: transparent;
+  color: var(--sm-fg-3);
+  cursor: pointer;
+  transition: color var(--sm-dur-hover) var(--sm-ease),
+    background var(--sm-dur-hover) var(--sm-ease),
+    border-color var(--sm-dur-hover) var(--sm-ease);
+}
+
+.icon-btn:hover { color: var(--sm-fg); background: var(--sm-hover-3); }
+.icon-btn:focus-visible { outline: none; border-color: var(--sm-gold-line); }
+
+/* ============ 网格 ============ */
+.grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 6px 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  gap: 8px 2px;
+  align-content: start;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 2px 5px;
+  border: 1px solid transparent;
+  border-radius: var(--sm-r-control);
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--sm-dur-hover) var(--sm-ease),
+    border-color var(--sm-dur-hover) var(--sm-ease);
+}
+
+.item:hover { background: var(--sm-hover-2); }
+
+/* 选中：金色描边，不做背景填充（金色不铺面） */
+.item.sel {
+  border-color: var(--sm-gold-line);
+  background: var(--sm-gold-ghost);
+}
+
+.item:focus-visible { outline: none; border-color: var(--sm-gold-line); }
+
+.thumb {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+
+/* 图标取不到时的回退：首字母色块，跟 Dock 的占位逻辑一致 */
+.fallback {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--sm-r-card);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sm-fg);
+  background: var(--sm-hover-4);
+  text-transform: uppercase;
+}
+
+.fallback.dir { background: var(--sm-gold-ghost); color: var(--sm-gold); }
+
+.name {
+  max-width: 100%;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--sm-fg-2);
+  text-align: center;
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.item.sel .name { color: var(--sm-fg); }
+
+/* ============ 空态 / 错误 ============ */
+.state {
+  grid-column: 1 / -1;
+  padding: 26px 12px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--sm-fg-3);
+}
+
+.state.bad { color: var(--sm-danger); }
+
+.state button {
+  margin-top: 10px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--sm-line-strong);
+  border-radius: var(--sm-r-control);
+  background: transparent;
+  color: var(--sm-fg-2);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: color var(--sm-dur-hover) var(--sm-ease), border-color var(--sm-dur-hover) var(--sm-ease);
+}
+
+.state button:hover { color: var(--sm-gold); border-color: var(--sm-gold-line); }
+
+/* ============ 偏好控件 ============ */
+.pref-group { display: inline-flex; align-items: center; gap: 1px; }
+
+.pref-btn {
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--sm-r-control);
+  background: transparent;
+  color: var(--sm-fg-3);
+  cursor: pointer;
+  transition: color var(--sm-dur-hover) var(--sm-ease), background var(--sm-dur-hover) var(--sm-ease);
+}
+
+.pref-btn:hover { color: var(--sm-fg); background: var(--sm-hover-3); }
+.pref-btn.mono { font-size: 9px; letter-spacing: 0.04em; }
+
+/* ============ 提示 ============ */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 5px 10px;
+  font-size: 11px;
+  color: var(--sm-fg-2);
+  background: var(--sm-glass-bg-strong);
+  border: 1px solid var(--sm-glass-border);
+  border-radius: var(--sm-r-control);
+  white-space: nowrap;
+}
+
+.demo-note {
+  position: fixed;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  font-size: 9px;
+  color: var(--sm-fg-3);
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============ 滚动条 ============ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb { background: var(--sm-line-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--sm-fg-3); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ============ 右下角缩放手柄 ============ */
+.resize-grip {
+  position: fixed;
+  right: 1px;
+  bottom: 1px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  opacity: 0;
+  transition: opacity var(--sm-dur-hover) var(--sm-ease);
+}
+
+.cell:hover .resize-grip { opacity: 1; }
+
+.resize-grip::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid var(--sm-fg-3);
+  border-bottom: 1px solid var(--sm-fg-3);
+}
