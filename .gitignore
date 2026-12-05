@@ -10,3 +10,5 @@ src-tauri/gen/
 
 # 测试临时目录
 src-tauri/.test-tmp
+# 构建前移走的旧产物
+dist.bak-*/
