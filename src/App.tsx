@@ -218,7 +218,16 @@ export default function App() {
 
   return (
     <div className="cell">
-      <header className="bar" data-tauri-drag-region>
+      <header className="bar" data-tauri-drag-region
+        onMouseDown={(e) => {
+          if (e.button !== 0) return;
+          const el = e.target as HTMLElement;
+          if (el.closest("button, input, a, select, .pref-group")) return;
+          void import("@tauri-apps/api/core")
+            .then(({ invoke }) => invoke("win_start_drag"))
+            .catch(() => {});
+        }}
+        >
         <span className="mark" />
         <span className="title" title={folder || title}>
           {title}
